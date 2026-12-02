@@ -14,7 +14,8 @@
 	var app = document.getElementById('app');
 	var IG = 'https://www.instagram.com/linei.fit/';
 	// 라인이 앱(2026-12-02 대표 "자동dm발송 기능을 앱스토어로 연결되게"): 아이폰이면 위에 '앱 받기' 띠. 플레이 출시 뒤 PLAY에 주소를 넣으면 안드로이드에도 뜬다
-	var APPSTORE = 'https://apps.apple.com/app/id6840537283';
+	// 12/02 편별 설치 재기: 앱스토어 캠페인 링크(ct = bar-편번호, 웹에 남은 아이폰 사용자가 '앱 받기' 띠를 누른 것)
+	var APPSTORE = 'https://apps.apple.com/app/apple-store/id6840537283?pt=128495025&ct=bar-' + (document.body.dataset.ep || 'home') + '&mt=8';
 	var PLAY = '';
 	var UA = navigator.userAgent || '';
 	var IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
