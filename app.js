@@ -2,20 +2,25 @@
 // 언어: 처음 열면 언어를 고르게 하고(linei.lang에 저장), 고른 언어의 같은 페이지로 보낸다. 한국어 = /, 영어 /en/, 포르투갈어 /pt/, 인도네시아어 /id/
 // 체크 기록은 언어와 상관없이 편마다 하나(linei.v1.epNN)라 언어를 바꿔도 이어진다.
 // 프로그램 글(move·steps 등)은 만들 때 이미 HTML로 바꿔 둔 것이라 여기서 다시 바꾸지 않는다.
+// 12/02 대표 "무료로 구조 바꿔"(Netlify 무료 300크레딧, 올리기 1번 15): chagok.me는 껍데기만 — 편 목록은 열 때 GitHub(앱과 같은 app/programs.<언어>.json)에서
+// 새로 받고, 그림도 GitHub에서 읽는다. 아직 올리지 않은 새 편 주소(/ep27/)는 _redirects가 이 껍데기로 보내고, 편 번호는 주소에서 읽는다.
+// → 새 편이 나와도 GitHub에만 올리면 되고 Netlify는 다시 안 올린다.
 (function () {
 	'use strict';
+	var RAW = 'https://raw.githubusercontent.com/taegyu88/linei-check/main/';
 	var P = window.LINEI_PROGRAMS || [];
 	var U = window.LINEI_UI || {};
 	var LANGS = window.LINEI_LANGS || [];
-	var EP = document.body.dataset.ep;
-	var BASE = document.body.dataset.base || './';
+	var EP = document.body.dataset.ep || ((location.pathname.match(/\/(ep\d+)\/?$/) || [])[1]) || '';
+	var BASE = document.body.dataset.base || '/';
+	var IMG = RAW + 'img/';
 	var LANG = document.body.dataset.lang || 'ko';
 	var ROOT = BASE + (LANG === 'ko' ? '' : LANG + '/');
 	var app = document.getElementById('app');
 	var IG = 'https://www.instagram.com/linei.fit/';
 	// 라인이 앱(2026-12-02 대표 "자동dm발송 기능을 앱스토어로 연결되게"): 아이폰이면 위에 '앱 받기' 띠. 플레이 출시 뒤 PLAY에 주소를 넣으면 안드로이드에도 뜬다
 	// 12/02 편별 설치 재기: 앱스토어 캠페인 링크(ct = bar-편번호, 웹에 남은 아이폰 사용자가 '앱 받기' 띠를 누른 것)
-	var APPSTORE = 'https://apps.apple.com/app/apple-store/id6840537283?pt=128495025&ct=bar-' + (document.body.dataset.ep || 'home') + '&mt=8';
+	var APPSTORE = 'https://apps.apple.com/app/apple-store/id6840537283?pt=128495025&ct=bar-' + (EP || 'home') + '&mt=8';
 	var PLAY = '';
 	var UA = navigator.userAgent || '';
 	var IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
@@ -70,7 +75,7 @@
 		var st = load(p.id), n = doneCount(st);
 		var prog = st.start ? (n >= p.total ? t('finished') : t('progress', {n: n, total: p.total, unit: p.unit})) : '';
 		var f = freqOf(p);
-		return '<a class="item" href="' + link(p) + '"><img src="' + BASE + 'img/' + p.thumb + '" alt="" loading="lazy"><div>' +
+		return '<a class="item" href="' + link(p) + '"><img src="' + IMG + p.thumb + '" alt="" loading="lazy"><div>' +
 			'<div class="t">' + p.move + ' <span>' + esc(t('daysShort', {days: p.days})) + '</span></div>' +
 			'<div class="d">' + p.dose + (f ? ' · ' + esc(f) : '') + '</div>' +
 			(prog ? '<div class="p">' + esc(prog) + '</div>' : '') + '</div></a>';
@@ -119,7 +124,7 @@
 		}).join('');
 
 		var cards = '<div class="cards' + (p.wide ? ' wide' : '') + '">' + p.cards.map(function (c) {
-			return '<div class="card ' + c.kind + '"><img src="' + BASE + 'img/' + c.img + '" alt=""' + (c.pos ? ' style="object-position:' + c.pos + '"' : '') + ' loading="lazy"><span class="badge">' + c.badge + '</span><p class="cap">' + c.label + '</p></div>';
+			return '<div class="card ' + c.kind + '"><img src="' + IMG + c.img + '" alt=""' + (c.pos ? ' style="object-position:' + c.pos + '"' : '') + ' loading="lazy"><span class="badge">' + c.badge + '</span><p class="cap">' + c.label + '</p></div>';
 		}).join('') + '</div>';
 
 		var how = '<div class="sec">' + esc(t('how')) + (p.subtitle ? '<span>' + p.subtitle + '</span>' : '') + '</div>' + cards +
@@ -184,8 +189,24 @@
 	// 고른 언어가 이 페이지와 다르면 그 언어의 같은 페이지로
 	var chosen = ls('linei.lang');
 	if (chosen && chosen !== LANG && LANGS.some(function (l) { return l[0] === chosen; })) { location.replace(langUrl(chosen)); return; }
-	var prog = EP && P.filter(function (p) { return p.id === EP; })[0];
-	if (prog) renderProgram(prog);
-	else renderIndex();
+	// 처음엔 함께 올라간 목록으로 바로 그리고, GitHub에서 새 목록을 받으면 다시 그린다(새 편·고친 글)
+	function show(first) {
+		var prog = EP && P.filter(function (p) { return p.id === EP; })[0];
+		if (prog) renderProgram(prog);
+		else if (EP && first) app.innerHTML = top() + '<p class="hint">…</p>'; // 아직 목록에 없는 새 편: 새 목록을 기다림
+		else renderIndex();
+	}
+	show(true);
 	if (!chosen) picker();
+	fetch(RAW + 'app/programs.' + LANG + '.json?t=' + Math.floor(Date.now() / 300000), {cache: 'no-store'})
+		.then(function (r) { return r.ok ? r.json() : null; })
+		.then(function (list) {
+			if (!Array.isArray(list) || !list.length) throw 0;
+			if (JSON.stringify(list) === JSON.stringify(P)) return;
+			P = list;
+			var y = window.scrollY;
+			show(false);
+			window.scrollTo(0, y);
+		})
+		.catch(function () { if (EP && !P.some(function (p) { return p.id === EP; })) renderIndex(); });
 })();
