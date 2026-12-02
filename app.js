@@ -13,6 +13,13 @@
 	var ROOT = BASE + (LANG === 'ko' ? '' : LANG + '/');
 	var app = document.getElementById('app');
 	var IG = 'https://www.instagram.com/linei.fit/';
+	// 라인이 앱(2026-12-02 대표 "자동dm발송 기능을 앱스토어로 연결되게"): 아이폰이면 위에 '앱 받기' 띠. 플레이 출시 뒤 PLAY에 주소를 넣으면 안드로이드에도 뜬다
+	var APPSTORE = 'https://apps.apple.com/app/id6840537283';
+	var PLAY = '';
+	var UA = navigator.userAgent || '';
+	var IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+	var ANDROID = /Android/.test(UA);
+	var STORE = IOS ? APPSTORE : (ANDROID && PLAY ? PLAY : '');
 
 	function t(k, v) { return String(U[k] == null ? k : U[k]).replace(/\{(\w+)\}/g, function (_, x) { return v && v[x] != null ? v[x] : ''; }); }
 	function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -51,8 +58,11 @@
 	}
 
 	function links() { return '<p class="links"><a href="' + ROOT + 'about/">' + esc(t('aboutTitle')) + '</a> · <a href="' + ROOT + 'privacy/">' + esc(t('privacyTitle')) + '</a></p>'; }
+	function appBar() {
+		return STORE ? '<a class="appbar" href="' + STORE + '"><span>' + esc(t('appBar')) + '</span><b>' + esc(t('appBtn')) + '</b></a>' : '';
+	}
 	function top() {
-		return '<div class="top"><span><b>' + esc(t('brand')) + '</b> · ' + esc(t('free')) + '</span><span class="tr"><button class="lbtn" data-act="lang" aria-label="' + esc(langName()) + '">🌐 ' + LANG.toUpperCase() + '</button><a href="' + IG + '">@linei.fit</a></span></div>';
+		return '<div class="top"><span><b>' + esc(t('brand')) + '</b> · ' + esc(t('free')) + '</span><span class="tr"><button class="lbtn" data-act="lang" aria-label="' + esc(langName()) + '">🌐 ' + LANG.toUpperCase() + '</button><a href="' + IG + '">@linei.fit</a></span></div>' + appBar();
 	}
 
 	function item(p) {
