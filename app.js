@@ -64,6 +64,12 @@
 	}
 
 	function links() { return '<p class="links"><a href="' + ROOT + 'about/">' + esc(t('aboutTitle')) + '</a> · <a href="' + ROOT + 'privacy/">' + esc(t('privacyTitle')) + '</a></p>'; }
+	// 12/14 준비물(쿠팡 파트너스): 대가성 문구를 링크 위에 먼저(공정위 추천·보증 지침)
+	function gear(p) {
+		if (!p.gear || !p.gear.length) return '';
+		return '<div class="sec">' + esc(t('gearTitle')) + '</div><p class="gearad">' + esc(t('gearAd')) + '</p><div class="gear">' +
+			p.gear.map(function (g) { return '<a class="gearitem" href="' + esc(g.url) + '" target="_blank" rel="sponsored noopener"><span><b>' + g.name + '</b>' + (g.note ? '<em>' + g.note + '</em>' : '') + '</span><i>' + esc(t('gearBtn')) + '</i></a>'; }).join('') + '</div>';
+	}
 	function appBar() {
 		return STORE ? '<a class="appbar" href="' + STORE + '"><span>' + esc(t('appBar')) + '</span><b>' + esc(t('appBtn')) + '</b></a>' : '';
 	}
@@ -150,7 +156,7 @@
 			'<div class="dose">' + p.dose + ' <em>' + (p.doseNote ? '= ' + p.doseNote + ' · ' : '· ') + esc(p.freq) + '</em></div>' +
 			done + todayBox +
 			'<div class="sec">' + esc(p.weekly ? t('gridWeekly') : t('gridDaily')) + '<span>' + esc(t('gridTotal', {total: p.total, unit: p.unit})) + '</span></div>' + grid +
-			rec + how + next +
+			rec + how + gear(p) + next +
 			'<p class="foot">' + p.caution + (st.start ? ' · <a href="#" data-act="reset">' + esc(t('reset')) + '</a>' : '') + '</p>' + links();
 
 		app.onclick = function (e) {
