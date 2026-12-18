@@ -25,7 +25,9 @@
 	var UA = navigator.userAgent || '';
 	var IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
 	var ANDROID = /Android/.test(UA);
-	var STORE = IOS ? APPSTORE : (ANDROID && PLAY ? PLAY : '');
+	// 2026-12-18 대표 "라인이 앱스토어랑 구글플레이에서 어플 내리자" → 앱을 내렸으니 '앱 받기' 띠를 어디에도 안 띄움(다시 올리면 아래 줄을 되살림)
+	// var STORE = IOS ? APPSTORE : (ANDROID && PLAY ? PLAY : '');
+	var STORE = '';
 
 	function t(k, v) { return String(U[k] == null ? k : U[k]).replace(/\{(\w+)\}/g, function (_, x) { return v && v[x] != null ? v[x] : ''; }); }
 	function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
