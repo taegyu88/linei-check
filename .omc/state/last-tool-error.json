@@ -1,7 +1,0 @@
-{
-  "tool_name": "Bash",
-  "tool_input_preview": "{\"command\":\"cd /Users/taegyulee/Dev/chagok/1팀-라인이/체크페이지/site; git show HEAD:programs.ko.js > /private/tmp/claude-501/-Users-taegyulee-Dev-chagok/04deaf33-5e39-4875-8978-ee26200464ab/scratchpad/appdown...",
-  "error": "Exit code 1\nTraceback (most recent call last):\n  File \"<stdin>\", line 5, in <module>\n  File \"<stdin>\", line 4, in L\n  File \"/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py\", line 346, in loads\n    return _default_decoder.decode(s)\n  File \"/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py\", line 340, in decode\n    raise JSONDecodeError(\"Extra data\", ...",
-  "timestamp": "2026-12-18T03:41:38.793Z",
-  "retry_count": 1
-}
