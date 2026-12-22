@@ -1,0 +1,7 @@
+{
+  "tool_name": "mcp__Claude_Browser__preview_start",
+  "tool_input_preview": "{\"name\":\"linei-check\"}",
+  "error": "The server's port is already in use. Its output names no port, so this assumes 8766, the busy port the app tried to move it off. The server appears to have a hardcoded port that ignores the PORT environment variable. If the process on port 8766 is already this project's dev server (e.g. the user started it in a terminal), preview it instead: call navigate with url \"http://localhost:8766\" and confirm the page is this app. Otherwise, either:\n1. Free port 8766, if you started what holds it — run `l...",
+  "timestamp": "2026-12-22T08:12:53.419Z",
+  "retry_count": 1
+}
